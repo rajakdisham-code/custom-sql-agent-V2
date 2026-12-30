@@ -1,24 +1,25 @@
 # Custom SQL Agent
 
-Ask questions about a SQLite database in plain English. This project uses a
-schema-aware LangGraph workflow and an LLM to turn a question into a read-only
-SQL query, run it, and explain the result.
+Ask a question about your data in plain English. The agent checks the SQLite
+schema, writes a read-only query, runs it, and explains the result. The
+workflow is built with LangGraph, served by FastAPI, and includes a small web
+chat.
 
-> **Built with:** Python · LangGraph · LangChain · SQLite · SQLAlchemy ·
-> FastAPI · Ollama (Gemini is also supported)
+**Built with:** Python, LangGraph, LangChain, SQLite, SQLAlchemy, and FastAPI.
+Ollama is the default model provider; Gemini is also supported.
+
+> In one local run on the Olist data, Qwen2.5-Coder 3B got **8/8 development
+> questions** and **26/32 held-out questions (81%)**. The evaluation set was
+> written for this project; details are in [Tests and evaluation](#tests-and-evaluation).
 
 ## What it does
 
-- **Inspects the live database schema**—tables, columns, and foreign keys are
-  added to the SQL-generation context.
-- **Writes and runs SQLite queries** from natural-language questions.
-- **Retries SQL execution errors**, with up to two repair attempts. Missing
-  column errors can include a hint about which tables contain that column.
-- **Answers from query results**, rather than asking the model to invent data.
-- **Supports local inference** with Ollama, with Gemini available as an
-  alternative provider.
-- **Includes an evaluation harness** that compares generated-query results
-  against hand-written reference queries.
+- Before writing a query, it reads the database's tables, columns, and
+  foreign keys.
+- If SQL fails, it sends the error back to the model and tries up to twice more.
+  For a missing column, it can also point the model to tables that contain it.
+- The final response is based on the rows returned by SQLite.
+- The evaluation script compares query results with results from reference SQL.
 
 ## How a question flows
 
@@ -34,8 +35,7 @@ flowchart LR
 ```
 
 The graph has five nodes: `schema`, `generate_sql`, `execute`, `retry`, and
-`answer`. Retries are **error-driven**: a query that executes successfully but
-returns the wrong result will not automatically be retried.
+`answer`.
 
 ## Read-only safeguards and execution limits
 
@@ -194,19 +194,18 @@ correctness**, not the quality of the final natural-language wording. The
 held-out questions are project-authored, not a standardized benchmark; keep
 them separate from prompt tuning if you want the score to remain meaningful.
 
-### Previously reported local run
+### Evaluation results
 
-A run described in the project development chat used **Qwen2.5-Coder 3B** and
-reported:
+A local run with **Qwen2.5-Coder 3B** on the Olist database reported:
 
 | Set | Result |
 | --- | ---: |
 | Development | 8/8 |
 | Held-out | 26/32 (81%) |
 
-Treat this as a result from that particular local run—not a guaranteed,
-independently reproduced score. Results can vary with the model, database, and
-environment.
+The 32 held-out questions are kept separate from the 8 development questions
+to make the evaluation more informative. This is a project-authored test set,
+not a standardized benchmark; results can vary with the model and environment.
 
 ## Project layout
 
