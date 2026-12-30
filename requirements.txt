@@ -1,0 +1,10 @@
+fastapi==0.141.1
+uvicorn==0.52.1
+pydantic==2.13.4
+SQLAlchemy==2.0.51
+langgraph==1.2.10
+langchain-core==1.5.3
+langchain-google-genai==4.3.3
+langchain-ollama==1.2.0
+python-dotenv==1.2.2
+pytest==9.2.0
