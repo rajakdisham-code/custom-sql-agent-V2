@@ -202,7 +202,7 @@ A local run with **Qwen2.5-Coder 3B** on the Olist database reported:
 | --- | ---: |
 | Development | 8/8 |
 | Held-out | 26/32 (81%) |
-| error correction | 50% |
+| error correction(when error due to some column/row name issue or syntax error) | 50% |
 
 The 32 held-out questions are kept separate from the 8 development questions
 to make the evaluation more informative. This is a project-authored test set,
