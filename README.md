@@ -9,7 +9,7 @@ chat.
 Ollama is the default model provider; Gemini is also supported.
 
 > In one local run on the Olist data, Qwen2.5-Coder 3B got **8/8 development
-> questions** and **26/32 held-out questions (81%)**. The evaluation set was
+> questions** and **120/150 held-out questions (80%)**. The evaluation set was
 > written for this project; details are in [Tests and evaluation](#tests-and-evaluation).
 
 ## What it does
@@ -201,7 +201,7 @@ A local run with **Qwen2.5-Coder 3B** on the Olist database reported:
 | Set | Result |
 | --- | ---: |
 | Development | 8/8 |
-| Held-out | 26/32 (81%) |
+| Held-out | 120/150 (80%) |
 | error correction(when error due to some column/row name issue or syntax error) | 50% |
 
 The 32 held-out questions are kept separate from the 8 development questions
