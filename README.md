@@ -50,15 +50,33 @@ Queries are interrupted after **20 seconds** and return at most **100 rows**.
 These limits apply to query execution; database setup is a separate command
 that creates or replaces the database.
 
-## Dataset
+## Large databases: table selection
 
-The project is configured for the **Olist Brazilian e-commerce dataset**.
-Place its CSV archive at the project root as `archive.zip`, then run the
-database loader. The loader imports CSV files as SQLite tables and skips the
-large geolocation file by default.
+| Number of tables | What the model receives |
+| --- | --- |
+| Up to 15 | Every table |
+| More than 15 | The top 5 keyword matches, plus tables needed to join them |
 
-The archive and generated database are intentionally excluded from Git. You
-need to provide the dataset archive locally before building the database.
+The question's words are matched against table and column names; no embedding
+model is used. If an SQL error names a column from a table that was not sent,
+the retry adds that table. Change the limits with `TABLE_THRESHOLD` and
+`TOP_K_TABLES` in `.env`. Restart the API after rebuilding the database.
+
+Olist has 8 tables, so all of them are sent. Selection is covered by tests on a
+made-up table list only; it has not been evaluated with a model or on thousands
+of tables. Keyword matching can miss synonyms.
+
+## Changes from v1 to v2
+
+| Area | v1 | v2 (this version) |
+| --- | --- | --- |
+| Model | Llama 3.3 70B on Groq | Qwen2.5-Coder 3B on Ollama (Gemini optional) |
+| Data | 3-table sample | Olist CSV files, 8 tables |
+| Read-only protection | Word checks | SQL validation plus read-only SQLite |
+| Retries | No limit of its own | At most 2, with a column hint |
+| Schema sent to model | All tables | Selected tables above 15 |
+| SQL prompt | Table names hardcoded | General rules and notes from `dataset.py` |
+| Testing | Print scripts | Automated tests and an evaluation script |
 
 ### Change or rebuild the dataset
 
